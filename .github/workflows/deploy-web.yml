@@ -1,0 +1,52 @@
+name: Deploy MC6847RB-WEB
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: pingw33n/OpenRB-338
+          ref: main
+          path: upstream
+          persist-credentials: false
+      - name: Build engine
+        working-directory: upstream
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-bindgen-cli --version 0.2.129 --locked
+          bash scripts/web-demo.sh
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          cp -r upstream/target/web-demo/. site/
+          cp web/index.html site/index.html
+          cp upstream/LICENSE site/LICENSE
+          git -C upstream rev-parse HEAD > site/upstream-commit.txt
+          test -s site/pkg/orb_web_demo.js
+          test -s site/pkg/orb_web_demo_bg.wasm
+          test -s site/orb_worklet.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mc6847rb-web-v2.1
+          path: site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
