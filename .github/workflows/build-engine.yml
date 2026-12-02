@@ -1,0 +1,36 @@
+name: Build OpenRB engine
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-engine.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout upstream
+        uses: actions/checkout@v4
+        with:
+          repository: pingw33n/OpenRB-338
+          ref: main
+          persist-credentials: false
+      - name: Install toolchain and bindings
+        run: |
+          rustup show
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-bindgen-cli --version 0.2.129 --locked
+      - name: Build engine
+        run: bash scripts/web-demo.sh
+      - name: Verify outputs
+        run: |
+          test -s target/web-demo/orb_worklet.wasm
+          test -s target/web-demo/pkg/orb_web_demo.js
+          test -s target/web-demo/pkg/orb_web_demo_bg.wasm
+          git rev-parse HEAD > target/web-demo/upstream-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openrb-engine
+          path: target/web-demo/
+          if-no-files-found: error
