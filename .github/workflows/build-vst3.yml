@@ -1,0 +1,37 @@
+name: Build VST3 baseline
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-vst3.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: pingw33n/OpenRB-338
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install LLVM
+        run: scripts/install-llvm-windows.sh
+      - name: Build upstream native baseline
+        run: scripts/package.sh x86_64-pc-windows-msvc
+      - name: Verify plugin and record source
+        run: |
+          test -e dist/x86_64-pc-windows-msvc/plugins/OpenRB-338.vst3
+          git rev-parse HEAD > upstream-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openrb-vst3-windows-x64-baseline
+          path: |
+            dist/x86_64-pc-windows-msvc/OpenRB-338-*.zip
+            upstream-commit.txt
+            LICENSE
+          if-no-files-found: error
