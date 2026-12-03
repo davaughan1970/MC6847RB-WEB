@@ -35,6 +35,7 @@ jobs:
           cp web/v26e.html site/v26e.html
           cp web/v27a.html site/v27a.html
           cp web/v27b.html site/v27b.html
+          cp web/v27c.html site/v27c.html
           cp upstream/LICENSE site/LICENSE
           git -C upstream rev-parse HEAD > site/upstream-commit.txt
           test -s site/pkg/orb_web_demo.js
@@ -48,6 +49,14 @@ jobs:
           cd ..
           mkdir -p site/v27b-engine
           cp -r upstream/target/web-demo/. site/v27b-engine/
+      - name: Build isolated V2.7C engine
+        run: |
+          cd upstream
+          python3 ../web/patch-v27c.py
+          bash scripts/web-demo.sh
+          cd ..
+          mkdir -p site/v27c-engine
+          cp -r upstream/target/web-demo/. site/v27c-engine/
       - uses: actions/upload-artifact@v4
         with:
           name: mc6847rb-web-v2.1
