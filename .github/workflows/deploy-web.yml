@@ -41,6 +41,7 @@ jobs:
           cp web/v27e2.html site/v27e2.html
           cp web/v27e3.html site/v27e3.html
           cp web/v27e4.html site/v27e4.html
+          cp web/v27e4a.html site/v27e4a.html
           cp upstream/LICENSE site/LICENSE
           git -C upstream rev-parse HEAD > site/upstream-commit.txt
           test -s site/pkg/orb_web_demo.js
