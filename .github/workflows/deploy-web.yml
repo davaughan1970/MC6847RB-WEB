@@ -27,6 +27,7 @@ jobs:
           mkdir -p site
           cp -r upstream/target/web-demo/. site/
           cp web/index.html site/index.html
+          cp web/recovery.html site/recovery.html
           cp upstream/LICENSE site/LICENSE
           git -C upstream rev-parse HEAD > site/upstream-commit.txt
           test -s site/pkg/orb_web_demo.js
