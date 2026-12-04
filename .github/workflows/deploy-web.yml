@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['web/v27f4e.html', 'web/v27f4f.html', 'web/v27f4g.html', 'web/v27f4h.html', 'web/v27f4i.html', 'web/v27f4j.html', 'web/v27f4k.html', 'web/v27f4l.html', 'web/v27f4m.html', 'web/v27f4n.html', 'web/v27f4o.html', 'web/v27f4p.html', 'web/v27f4q.html', 'web/v27f4r.html', 'web/v27f4s.html', 'web/v27f4t.html', 'web/v27f4u.html', 'web/v27f4v.html', 'web/v27f4w.html', 'web/v27f4x.html', 'web/v27f4y.html', 'web/v27f4z.html', 'web/v27f5a.html', 'web/v27f5b.html', '.github/workflows/deploy-web.yml']
+    paths: ['web/v27f4e.html', 'web/v27f4f.html', 'web/v27f4g.html', 'web/v27f4h.html', 'web/v27f4i.html', 'web/v27f4j.html', 'web/v27f4k.html', 'web/v27f4l.html', 'web/v27f4m.html', 'web/v27f4n.html', 'web/v27f4o.html', 'web/v27f4p.html', 'web/v27f4q.html', 'web/v27f4r.html', 'web/v27f4s.html', 'web/v27f4t.html', 'web/v27f4u.html', 'web/v27f4v.html', 'web/v27f4w.html', 'web/v27f4x.html', 'web/v27f4y.html', 'web/v27f4z.html', 'web/v27f5a.html', 'web/v27f5b.html', 'web/v27f5c.html', '.github/workflows/deploy-web.yml']
 permissions:
   contents: read
   pages: write
@@ -78,6 +78,7 @@ jobs:
           cp web/v27f4z.html site/v27f4z.html
           cp web/v27f5a.html site/v27f5a.html
           cp web/v27f5b.html site/v27f5b.html
+          cp web/v27f5c.html site/v27f5c.html
           cp upstream/LICENSE site/LICENSE
           git -C upstream rev-parse HEAD > site/upstream-commit.txt
           test -s site/pkg/orb_web_demo.js
