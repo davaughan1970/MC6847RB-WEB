@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['web/v27f4e.html', '.github/workflows/deploy-web.yml']
+    paths: ['web/v27f4e.html', 'web/v27f4f.html', '.github/workflows/deploy-web.yml']
 permissions:
   contents: read
   pages: write
@@ -55,6 +55,7 @@ jobs:
           cp web/v27f4c.html site/v27f4c.html
           cp web/v27f4d.html site/v27f4d.html
           cp web/v27f4e.html site/v27f4e.html
+          cp web/v27f4f.html site/v27f4f.html
           cp upstream/LICENSE site/LICENSE
           git -C upstream rev-parse HEAD > site/upstream-commit.txt
           test -s site/pkg/orb_web_demo.js
