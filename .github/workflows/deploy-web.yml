@@ -1,6 +1,9 @@
 name: Deploy MC6847RB-WEB
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['web/v27f4e.html', '.github/workflows/deploy-web.yml']
 permissions:
   contents: read
   pages: write
@@ -51,6 +54,7 @@ jobs:
           cp web/v27f4b.html site/v27f4b.html
           cp web/v27f4c.html site/v27f4c.html
           cp web/v27f4d.html site/v27f4d.html
+          cp web/v27f4e.html site/v27f4e.html
           cp upstream/LICENSE site/LICENSE
           git -C upstream rev-parse HEAD > site/upstream-commit.txt
           test -s site/pkg/orb_web_demo.js
