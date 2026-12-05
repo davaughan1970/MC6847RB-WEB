@@ -90,6 +90,8 @@ jobs:
           cp web/v27f5l.html site/v27f5l.html
           cp web/v27f5m.html site/v27f5m.html
           cp web/all-ram-mode.wav site/all-ram-mode.wav
+          mkdir -p site/songs
+          cp -r web/songs/. site/songs/
           cp upstream/LICENSE site/LICENSE
           git -C upstream rev-parse HEAD > site/upstream-commit.txt
           test -s site/pkg/orb_web_demo.js
