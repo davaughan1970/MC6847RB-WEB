@@ -8,4 +8,4 @@ The F5M workstation page adds English, German and Japanese (Romaji) local langua
 
 ## Upstream
 
-[OpenRB-338](https://github.com/pingw33n/OpenRB-338). Preserve upstream licensing and attribution. Original third-party songs and mods are not distributed here.
+[OpenRB-338](https://github.com/pingw33n/OpenRB-338). Preserve upstream licensing and attribution. The three selected RBS files in web/songs were supplied for this COLORRB-338 demo; no other third-party songs or mods are included.
