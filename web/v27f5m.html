@@ -186,11 +186,11 @@ function busy(){return running||!!snap?.playing||!!snap?.recording}
 function wake(e){idle=performance.now();if(activeSaver){activeSaver=false;normalDraw();if(e){e.preventDefault();e.stopImmediatePropagation()}}}
 for(const name of ['keydown','pointerdown','click','input'])window.addEventListener(name,wake,true);
 function tile(a,b,m,n){ctx.fillStyle=palette[mod(n,8)];for(let q=0;q<4;q++)if(m&(8>>q))ctx.fillRect(a*24+q%2*12,b*36+(q>>1)*18,12,18)}
-function next(){stage=(stage+1)%10;local=0;if(stage===5){x=-40;y=5;vx=24;vy=3;solid=Math.floor(Math.random()*8)}}
+function next(){stage=(stage+1)%3;local=0;if(stage===0)particles=[];if(stage===2){let bits=new Map();pts.forEach(([a,b])=>{let px=12+Math.floor(a/2),py=11+Math.floor(b/2),key=px+','+py;if(!bits.has(key))bits.set(key,[px,py])});particles=[...bits.values()].map(([a,b])=>({a,b,vx:(a-32)*.32+(Math.random()-.5)*5,vy:(b-16)*.32+(Math.random()-.5)*5,life:3.2,c:Math.floor(Math.random()*8)}))}}
 function hit(nx,ny){let out=[];rings.forEach((r,k)=>r.forEach(([a,b],i)=>{if(walls[k][i]&&nx<a*2+2&&nx+39>a*2&&ny<b*2+2&&ny+10>b*2)out.push([k,i,a,b])}));return out}
 function smash(list){list.forEach(([k,i,a,b])=>{if(walls[k][i]){walls[k][i]=false;particles.push({a,b,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,life:.6,c:Math.floor(Math.random()*8)})}})}
 function render(dt){clock+=dt;local+=dt;
-let dur=[8,8,2,8,2,0,0,2,8,8][stage];
+let dur=[8,4,3][stage];
 if(dur&&local>=dur)next();
 if(stage===5){x+=vx*dt;y+=vy*dt;if(x>=4){x=4;stage=6;local=0;vx=19;vy=12}}
 else if(stage===6){let nx=x+vx*dt,ny=y+vy*dt,h=hit(nx,y);if(h.length){smash(h);vx=-vx}else x=nx;h=hit(x,ny);if(h.length){smash(h);vy=-vy}else y=ny;if(x>=64||x+39<=0||y>=32||y+10<=0){next();particles=[]}}
@@ -199,7 +199,7 @@ if(stage===8)walls.forEach(r=>r.fill(true));
 ctx.fillStyle='#000';ctx.fillRect(0,0,c.width,c.height);
 let cells=Array.from({length:16},()=>Array(32).fill(0)),bounce=stage===5||stage===6;
 if(stage!==7)pts.forEach(([a,b],i)=>{let dx=12,dy=11,visible=true;
-if(stage===0||stage===8)visible=mod(i*73,101)/101<clamp(local/5);
+if(stage===0||stage===8)visible=mod(i*73,101)/101<clamp(local/5);if(stage===2)visible=false;
 if(stage===1)dx+=(a<20?-1:1)*8*clamp(Math.min(local/.8,(4-local)/.8));
 if(stage===2||stage===4)dy+=(b<5?-1:1)*32*clamp(local/2);
 if(stage===3)dy+=28*(1-clamp(local/6));
@@ -208,7 +208,7 @@ if(stage===9)dx=64-104*clamp(local/8);
 let px=Math.round(dx)+a,py=Math.round(dy)+b;if(visible&&px>=0&&px<64&&py>=0&&py<32)cells[py>>1][px>>1]|=8>>((py%2)*2+px%2)});
 cells.forEach((r,b)=>r.forEach((m,a)=>{if(m)tile(a,b,m,bounce?solid:Math.floor(clock*4+b/2))}));
 rings.forEach((r,k)=>r.forEach(([a,b],i)=>{if(!walls[k][i])return;ctx.fillStyle='#000';ctx.fillRect(a*24,b*36,24,36);let p=patterns[k][mod(i+(k?1:-1)*Math.floor(clock*10),r.length)];tile(a,b,p[0],p[1]+Math.floor(clock))}));
-particles.forEach(p=>{p.a+=p.vx*dt;p.b+=p.vy*dt;p.life-=dt;if(p.life>0)tile(Math.round(p.a),Math.round(p.b),15,p.c)});particles=particles.filter(p=>p.life>0)
+particles.forEach(p=>{p.a+=p.vx*dt;p.b+=p.vy*dt;p.life-=dt;if(p.life>0){ctx.globalAlpha=clamp(p.life/3.2);tile(Math.round(p.a),Math.round(p.b),15,p.c)}});ctx.globalAlpha=1;particles=particles.filter(p=>p.life>0)
 }
 let sg4BandsCanvas=null,sg4BandsCtx=null,sg4BandsFrame=-1;function renderSG4Bands(){const frame=Math.floor(performance.now()/420);if(!sg4BandsCanvas){sg4BandsCanvas=document.createElement('canvas');sg4BandsCanvas.width=768;sg4BandsCanvas.height=576;sg4BandsCtx=sg4BandsCanvas.getContext('2d')}if(frame!==sg4BandsFrame){sg4BandsFrame=frame;let row=0;while(row<16){let height=Math.min(1+Math.floor(Math.random()*4),16-row),color=palette[Math.floor(Math.random()*palette.length)];sg4BandsCtx.fillStyle=color;sg4BandsCtx.fillRect(0,row*36,768,height*36);row+=height}}ctx.drawImage(sg4BandsCanvas,0,0)}draw=function(){if(sg4Mode){idle=performance.now();activeSaver=false;renderSG4Bands();return}if(busy()){idle=performance.now();activeSaver=false}if(!activeSaver)return normalDraw()};
 setInterval(()=>{let now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;if(busy()){if(activeSaver)wake();idle=now;return}if(!activeSaver&&now-idle>=180000){reset();activeSaver=true}if(activeSaver)render(dt)},33);
