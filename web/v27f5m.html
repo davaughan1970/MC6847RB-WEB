@@ -184,10 +184,18 @@ function requestLivePlayback(){
   liveStopLatched=true;
   clearTimeout(liveSuspendTimer);
   (async()=>{
-    if(!await claimLiveAudioLock()){if(token===livePlayToken)report(navigator.locks?.request?'Another COLORRB-338 instance is already playing. Stop it there before starting this one.':'This browser cannot safely coordinate audio across multiple instances.');return}
-    if(token!==livePlayToken){releaseLiveAudioLock();return}
+    let acquiredHere=false;
+    if(!liveAudioLockRelease){
+      if(!await claimLiveAudioLock()){
+        if(token===livePlayToken){liveStopLatched=true;report(navigator.locks?.request?'Another COLORRB-338 instance is already playing. Stop it there before starting this one.':'This browser cannot safely coordinate audio across multiple instances.');try{await engine?.context?.().suspend?.()}catch{}}
+        return;
+      }
+      acquiredHere=true;
+    }
+    if(token!==livePlayToken){if(acquiredHere)releaseLiveAudioLock();return}
     liveStopLatched=false;
     await engine.resume();
+    if(token!==livePlayToken){if(acquiredHere)stopLivePlayback();return}
     engine.play();running=true;$('play').textContent=localText('STOP');
   })().catch(e=>{if(token===livePlayToken){report(e);stopLivePlayback()}}).finally(()=>{if(token===livePlayToken)liveStartPending=false});
 }
