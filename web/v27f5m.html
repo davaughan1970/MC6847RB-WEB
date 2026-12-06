@@ -180,13 +180,13 @@ const glyphs=['111/101/101/101/111','110/101/110/100/100','111/100/110/100/111',
 const pts=[];glyphs.forEach((l,i)=>l.split('/').forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='1')for(let j=0;j<2;j++)pts.push([i*4+x,y*2+j])})));
 function ring(d){let a=[];for(let x=d;x<32-d;x++)a.push([x,d]);for(let y=d+1;y<16-d;y++)a.push([31-d,y]);for(let x=30-d;x>=d;x--)a.push([x,15-d]);for(let y=14-d;y>d;y--)a.push([d,y]);return a}
 const rings=[ring(0),ring(1)],mod=(a,n)=>((a%n)+n)%n,clamp=v=>Math.max(0,Math.min(1,v));
-let idle=performance.now(),activeSaver=false,last=idle,clock=0,local=0,stage=0,entry=0,walls,patterns,particles=[],x,y,vx,vy,solid;
-function reset(){walls=rings.map(r=>r.map(()=>true));patterns=rings.map(r=>r.map(()=>[1+Math.floor(Math.random()*15),Math.floor(Math.random()*8)]));particles=[];stage=0;local=0;clock=0}
+let idle=performance.now(),activeSaver=false,last=idle,clock=0,local=0,stage=0,entry=0,firstReveal=true,walls,patterns,particles=[],x,y,vx,vy,solid;
+function reset(){walls=rings.map(r=>r.map(()=>true));patterns=rings.map(r=>r.map(()=>[1+Math.floor(Math.random()*15),Math.floor(Math.random()*8)]));particles=[];stage=0;local=0;clock=0;firstReveal=true}
 function busy(){return running||!!snap?.playing||!!snap?.recording}
 function wake(e){idle=performance.now();if(activeSaver){activeSaver=false;normalDraw();if(e){e.preventDefault();e.stopImmediatePropagation()}}}
 for(const name of ['keydown','pointerdown','click','input'])window.addEventListener(name,wake,true);
 function tile(a,b,m,n){ctx.fillStyle=palette[mod(n,8)];for(let q=0;q<4;q++)if(m&(8>>q))ctx.fillRect(a*24+q%2*12,b*36+(q>>1)*18,12,18)}
-function next(){stage=(stage+1)%4;local=0;if(stage===0)particles=[];if(stage===2){let bits=new Map();pts.forEach(([a,b])=>{let px=Math.floor((12+a)/2),py=Math.floor((11+b)/2),key=px+','+py;if(!bits.has(key))bits.set(key,[px,py])});particles=[...bits.values()].map(([a,b])=>({a,b,vx:(a-16)*.32+(Math.random()-.5)*5,vy:(b-8)*.32+(Math.random()-.5)*5,life:3.2,c:Math.floor(Math.random()*8)}))}if(stage===3){particles=[];entry=Math.floor(Math.random()*4)}}
+function next(){stage=(stage+1)%4;local=0;if(stage===0)particles=[];if(stage===1)firstReveal=false;if(stage===2){let bits=new Map();pts.forEach(([a,b])=>{let px=Math.floor((12+a)/2),py=Math.floor((11+b)/2),key=px+','+py;if(!bits.has(key))bits.set(key,[px,py])});particles=[...bits.values()].map(([a,b])=>({a,b,vx:(a-16)*.32+(Math.random()-.5)*5,vy:(b-8)*.32+(Math.random()-.5)*5,life:3.2,c:Math.floor(Math.random()*8)}))}if(stage===3){particles=[];entry=Math.floor(Math.random()*4)}}
 function hit(nx,ny){let out=[];rings.forEach((r,k)=>r.forEach(([a,b],i)=>{if(walls[k][i]&&nx<a*2+2&&nx+39>a*2&&ny<b*2+2&&ny+10>b*2)out.push([k,i,a,b])}));return out}
 function smash(list){list.forEach(([k,i,a,b])=>{if(walls[k][i]){walls[k][i]=false;particles.push({a,b,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,life:.6,c:Math.floor(Math.random()*8)})}})}
 function render(dt){clock+=dt;local+=dt;
@@ -199,7 +199,7 @@ if(stage===8)walls.forEach(r=>r.fill(true));
 ctx.fillStyle='#000';ctx.fillRect(0,0,c.width,c.height);
 let cells=Array.from({length:16},()=>Array(32).fill(0)),bounce=stage===5||stage===6;
 if(stage!==7)pts.forEach(([a,b],i)=>{let dx=12,dy=11,visible=true;
-if(stage===0||stage===8)visible=mod(i*73,101)/101<clamp(local/5);if(stage===2)visible=false;
+if((stage===0&&firstReveal)||stage===8)visible=mod(i*73,101)/101<clamp(local/5);if(stage===2)visible=false;
 if(stage===1)dx+=(a<20?-1:1)*8*clamp(Math.min(local/.8,(4-local)/.8));
 if(stage===2||stage===4)dy+=(b<5?-1:1)*32*clamp(local/2);
 if(stage===3)dy+=28*(1-clamp(local/6));
