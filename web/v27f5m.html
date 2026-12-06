@@ -188,7 +188,7 @@ function requestLivePlayback(){
     if(token!==livePlayToken){releaseLiveAudioLock();return}
     liveStopLatched=false;
     await engine.resume();
-    engine.play();
+    engine.play();running=true;$('play').textContent=localText('STOP');
   })().catch(e=>{if(token===livePlayToken){report(e);stopLivePlayback()}}).finally(()=>{if(token===livePlayToken)liveStartPending=false});
 }
 function stopLivePlayback(){
@@ -202,7 +202,7 @@ function stopLivePlayback(){
     releaseLiveAudioLock();
   },80);
 }
-window.addEventListener('pagehide',()=>{stopLivePlayback();try{const p=engine?.context?.().close?.();if(p&&p.catch)p.catch(()=>{});if(p&&p.finally)p.finally(releaseLiveAudioLock)}catch{releaseLiveAudioLock()}});
+window.addEventListener('pagehide',()=>{stopLivePlayback();try{const p=engine?.context?.().close?.();if(p&&p.then)p.then(releaseLiveAudioLock,releaseLiveAudioLock);else releaseLiveAudioLock()}catch{releaseLiveAudioLock()}});
 function mode(on){globalTarget=null;shuffleValue=null;routing=null;mixMode=false;if(live&&!on)stopLivePlayback();clearTimeout(timer);running=false;head=-1;fx=[null,null,null,null];fxPage=-1;drumParams=[null,null];liveMixer=null;liveParams=[null,null];liveBanks=[null,null,null,null];liveDrums=[null,null];liveNotes=[null,null];held.clear();live=on;for(const id of ['arr','scan','clear','demo','minus','plus'])$(id).disabled=on;$('status').textContent=localText(on?'REBIRTH: live synth, drum and mixer controls':'SILENT GRAPHICS DEMO — original RUST6847 test data');draw()}
 const namedSongs={'Radio Ga Ga':'Radio-Ga-Ga-1.rbs','Lowdown':'Boz Scaggs — Lowdown.rbs','Promises':'Promises.rbs'};
 $('enable').onclick=async()=>{if(pending)return;pending=true;try{if(!engine){const m=await import('./v27f5m-engine/pkg/orb_web_demo.js');await m.default();engine=await m.start('./v27f5m-engine/orb_worklet.wasm');Object.keys(namedSongs).forEach(n=>$('song').add(new Option(n,n)));for(const id of ['song','loadrb','rbs'])$(id).disabled=false;}engine.resume();mode(true);c.focus();startupSound()}catch(e){report(e)}finally{pending=false}};
