@@ -186,7 +186,7 @@ function busy(){return running||!!snap?.playing||!!snap?.recording}
 function wake(e){idle=performance.now();if(activeSaver){activeSaver=false;normalDraw();if(e){e.preventDefault();e.stopImmediatePropagation()}}}
 for(const name of ['keydown','pointerdown','click','input'])window.addEventListener(name,wake,true);
 function tile(a,b,m,n){ctx.fillStyle=palette[mod(n,8)];for(let q=0;q<4;q++)if(m&(8>>q))ctx.fillRect(a*24+q%2*12,b*36+(q>>1)*18,12,18)}
-function next(){stage=(stage+1)%4;local=0;if(stage===0)particles=[];if(stage===1)firstReveal=false;if(stage===2){let bits=new Map();pts.forEach(([a,b])=>{let px=Math.floor((12+a)/2),py=Math.floor((11+b)/2),key=px+','+py;if(!bits.has(key))bits.set(key,[px,py])});particles=[...bits.values()].map(([a,b])=>({a,b,vx:(a-16)*.32+(Math.random()-.5)*5,vy:(b-8)*.32+(Math.random()-.5)*5,life:3.2,c:Math.floor(Math.random()*8)}))}if(stage===3){particles=[];entry=Math.floor(Math.random()*4)}}
+function next(){stage=(stage+1)%4;local=0;if(stage===0)particles=[];if(stage===1)firstReveal=false;if(stage===2){let bits=new Map();pts.forEach(([a,b])=>{let px=Math.floor((12+a)/2),py=Math.floor((11+b)/2),key=px+','+py;if(!bits.has(key))bits.set(key,[px,py])});particles=[...bits.values()].map(([a,b])=>({a,b,vx:(a-16)*.32+(Math.random()-.5)*5,vy:(b-8)*.32+(Math.random()-.5)*5,life:2+Math.random()*1.2,c:Math.floor(Math.random()*8)}))}if(stage===3){particles=[];entry=Math.floor(Math.random()*4)}}
 function hit(nx,ny){let out=[];rings.forEach((r,k)=>r.forEach(([a,b],i)=>{if(walls[k][i]&&nx<a*2+2&&nx+39>a*2&&ny<b*2+2&&ny+10>b*2)out.push([k,i,a,b])}));return out}
 function smash(list){list.forEach(([k,i,a,b])=>{if(walls[k][i]){walls[k][i]=false;particles.push({a,b,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,life:.6,c:Math.floor(Math.random()*8)})}})}
 function render(dt){clock+=dt;local+=dt;
@@ -208,7 +208,7 @@ if(stage===9)dx=64-104*clamp(local/8);if(stage===3){let e=clamp(local/3);e=e*e*(
 let px=Math.round(dx)+a,py=Math.round(dy)+b;if(visible&&px>=0&&px<64&&py>=0&&py<32)cells[py>>1][px>>1]|=8>>((py%2)*2+px%2)});
 cells.forEach((r,b)=>r.forEach((m,a)=>{if(m)tile(a,b,m,bounce?solid:Math.floor(clock*4+b/2))}));
 rings.forEach((r,k)=>r.forEach(([a,b],i)=>{if(!walls[k][i])return;ctx.fillStyle='#000';ctx.fillRect(a*24,b*36,24,36);let p=patterns[k][mod(i+(k?1:-1)*Math.floor(clock*10),r.length)];tile(a,b,p[0],p[1]+Math.floor(clock))}));
-particles.forEach(p=>{p.a+=p.vx*dt;p.b+=p.vy*dt;p.life-=dt;if(p.life>0){ctx.globalAlpha=clamp(p.life/3.2);tile(Math.round(p.a),Math.round(p.b),15,p.c)}});ctx.globalAlpha=1;particles=particles.filter(p=>p.life>0)
+particles.forEach(p=>{p.a+=p.vx*dt;p.b+=p.vy*dt;p.life-=dt;if(p.life>0)tile(Math.round(p.a),Math.round(p.b),15,p.c)});particles=particles.filter(p=>p.life>0)
 }
 function renderSG4BlankCells(){const pixels=ctx.getImageData(0,0,768,576).data,t=Date.now()/420;for(let y=0;y<16;y++)for(let x=0;x<32;x++){if([6,7,11,12].includes(y)&&x>=6&&x<25)continue;for(let q=0;q<4;q++){let px=x*24+(q%2)*12,py=y*36+(q>>1)*18,blank=true;for(let yy=py;yy<py+18&&blank;yy++){let p=(yy*768+px)*4;for(let xx=0;xx<12;xx++,p+=4)if(pixels[p]||pixels[p+1]||pixels[p+2]){blank=false;break}}if(blank){let wave=Math.sin(x*.57+(q%2)*.28+t+y)+.6*Math.sin(x*.91-t*.73+y*2);if(wave>((q>>1)?-.25:.35)){ctx.fillStyle=G;ctx.fillRect(px,py,12,18)}}}}}
 draw=function(){if(sg4Mode){idle=performance.now();activeSaver=false;normalDraw();renderSG4BlankCells();return}if(busy()){idle=performance.now();activeSaver=false}if(!activeSaver)return normalDraw()};
